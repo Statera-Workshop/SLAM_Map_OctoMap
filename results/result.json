@@ -1,0 +1,17 @@
+{
+ "name": "slam_octomap",
+ "group": "SPATIAL",
+ "stage": "S-run",
+ "verdict": "pass",
+ "reason": "better than the trivial reference",
+ "metric": "occupancy accuracy",
+ "value": 0.9137,
+ "chance": 0.5,
+ "first10_loss": null,
+ "last10_loss": null,
+ "gpu_h": 0.0,
+ "gpu": "0",
+ "seed": 777,
+ "date": "2026-12-16 07:47",
+ "notes": "4692 known query points of scan 52"
+}
