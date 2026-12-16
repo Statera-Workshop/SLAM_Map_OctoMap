@@ -72,9 +72,15 @@ def odometry(model):
         gt, _ = oxts_poses(seq)
         n = min(NF, len(gt), len(list((KT / "velodyne" / seq).glob("*.bin"))))
         if model == "kissicp":
-            from kiss_icp.config import load_config
             from kiss_icp.kiss_icp import KissICP
-            cfg = load_config(None, max_range=100.0)
+            try:
+                from kiss_icp.config import load_config
+                cfg = load_config(None)
+            except TypeError:
+                from kiss_icp.config import load_config
+                cfg = load_config(None, None, 100.0)
+            if hasattr(cfg, "data"):
+                cfg.data.max_range = 100.0
             od = KissICP(cfg)
             est = []
             for i in range(n):
@@ -129,7 +135,8 @@ def task_scancontext():
     from sklearn.metrics import roc_auc_score
     s, y = [], []
     for seq in SEQS:
-        for i in range(0, NF - 60, 10):
+        n = min(NF, len(list((KT / "velodyne" / seq).glob("*.bin"))))
+        for i in range(0, n - 60, 10):
             d0 = scancontext_desc(scan(seq, i))
             s += [sc_dist(d0, scancontext_desc(scan(seq, i + 1))), sc_dist(d0, scancontext_desc(scan(seq, i + 50)))]
             y += [0, 1]
@@ -143,7 +150,7 @@ def task_teaser():
     ok, n = 0, 0
     for seq in SEQS:
         gt, _ = oxts_poses(seq)
-        for i in range(0, NF - 10, 40):
+        for i in range(0, min(NF, len(gt)) - 10, 40):
             pcs = []
             for j in (i, i + 10):
                 pc = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(scan(seq, j).astype(np.float64)))
